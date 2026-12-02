@@ -920,12 +920,9 @@ def save_accounts(accounts):
 
 
 def _select_server():
-    print("\n ╭───────────────────────────────────────╮")
-    print(" │  ⚡ JIHAD SERVER SELECTION (4 IDs) ⚡ │")
-    print(" ├───────────────────────────────────────┤")
-    print(" │  [1] Bangladesh (BD)                  │")
-    print(" │  [2] India (IND)                      │")
-    print(" ╰───────────────────────────────────────╯")
+    print("\n=== JIHAD SERVER SELECTION (4 ACCOUNTS MODE) ===")
+    print("  [1] Bangladesh (BD)")
+    print("  [2] India (IND)")
     while True:
         s_ch = input("Select Server (1/2): ").strip().upper()
         if s_ch in ("1", "BD"):
@@ -941,7 +938,8 @@ def main():
     vc = check_version(region)
     src_tag = "LIVE" if vc["live"] else "FALLBACK"
     print(
-        f" {GREEN}[JIHAD ✓] {region} ({src_tag}) │ {vc['release_version']} │ v{vc['client_version']}{RESET}",
+        f"{GREEN}[JIHAD | {region} Locked ({src_tag})] Release: {vc['release_version']} | "
+        f"Client: {vc['client_version']} | Server: {vc['major_base']}{RESET}",
         flush=True,
     )
 

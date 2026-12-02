@@ -118,7 +118,7 @@ ANTI_AFK_MAX_INTERVAL  = 3.5
 
 MATCH_SEARCH_TIMEOUT   = 45.0
 MATCH_WATCHDOG_CHECK   = 15.0
-REGION_ROTATION_LIST   = ["BD", "IND"]
+REGION_ROTATION_LIST   = ["ID", "SG", "TH", "MY", "VN", "PH"]
 REGION_ROTATE_EVERY_N  = 2
 MAX_SEARCH_ATTEMPTS    = 12
 
@@ -231,19 +231,16 @@ GEN_GgreBlob = bytes.fromhex(
 GEN_LoginDataApi = "http://148.113.25.200:2849/getlogindata"
 
 
-def _gen_veraddr(region="BD"):
-    reg = str(region or "BD").upper()
-    lang = "hi" if reg in ("IND", "IN") else "bn"
-    ver = "1.134.21" if reg in ("IND", "IN") else "1.132.21"
+def _gen_veraddr():
     r = httpx.get(
         "https://version.ggwhitehawk.com/live/ver.php",
         params={
-            "version": ver,
-            "lang": lang,
+            "version": "1.132.21",
+            "lang": "bn",
             "device": "android",
             "channel": "android",
             "appstore": "googleplay",
-            "region": reg,
+            "region": "BD",
             "whitelist_version": "1.3.0",
             "whitelist_sp_version": "1.0.0",
         },
@@ -473,11 +470,11 @@ def _gen_one_account(ver, ob, host):
     return Uid, Pwd, Nick, reg_ok
 
 
-async def auto_generate_accounts(count=3, region="BD"):
+async def auto_generate_accounts(count=3):
     print_info(f"GEN: {count} accounts ({GEN_NAME_PREFIX}xxxx)")
     loop = asyncio.get_running_loop()
     try:
-        Ver, Ob, Host = await loop.run_in_executor(None, _gen_veraddr, region)
+        Ver, Ob, Host = await loop.run_in_executor(None, _gen_veraddr)
     except Exception as e:
         print_error(f"version config fail: {e}")
         return 0
@@ -490,7 +487,7 @@ async def auto_generate_accounts(count=3, region="BD"):
             continue
         print_success(f"UID => {Uid}")
         print_success(f"PASS => {Pwd}")
-        acc = await process_account_uid_pass(str(Uid), str(Pwd), region_hint=region)
+        acc = await process_account_uid_pass(str(Uid), str(Pwd))
         if acc:
             saved += 1
             _gen_save_account(str(Uid), str(Pwd))
@@ -4230,7 +4227,7 @@ async def process_account_uid_pass(uid, password, region_hint=None):
         exp = int(get_proto_field(dd, 7, 0) or 0)
         likes = int(get_proto_field(dd, 8, 0) or 0)
         nick = rp.nickname or get_proto_field(dd, 4, f"Player_{acc_id}")
-        region = (mresp.region or get_proto_field(dd, 3, region_hint) or region_hint).upper()
+        region = mresp.region or get_proto_field(dd, 3, "ID")
         bot_state.register_account(
             uid=acc_id, nickname=nick, region=region,
             level=level, exp=exp, likes=likes,
@@ -4293,7 +4290,7 @@ async def process_account_token(access_token):
         exp = int(get_proto_field(dd, 7, 0) or 0)
         likes = int(get_proto_field(dd, 8, 0) or 0)
         nick = rp.nickname or get_proto_field(dd, 4, f"Player_{acc_id}")
-        region = (mresp.region or get_proto_field(dd, 3, region_hint) or region_hint).upper()
+        region = mresp.region or get_proto_field(dd, 3, "ID")
         bot_state.register_account(
             uid=acc_id, nickname=nick, region=region,
             level=level, exp=exp, likes=likes,
@@ -4506,10 +4503,6 @@ async def main():
     async def _ask(prompt: str) -> str:
         return (await loop.run_in_executor(None, input, prompt)).strip()
 
-    print_info("Server: [1] Bangladesh (BD)  |  [2] India (IND)")
-    _srv_in = (await _ask("Server chuno (1=BD / 2=IND): ")).upper()
-    _sel_reg = "IND" if _srv_in in ("2", "IND", "IN") else "BD"
-    print_success(f"[SERVER] Selected: {_sel_reg}")
     print_info("1) Mere saath khelo   (3 bots + tum - friend request + invite)")
     print_info("2) Normal             (3 bots per isolated team: 3=1 team, 6=2 teams, 9=3 teams)")
     _mode = (await _ask("Option chuno (1/2): ")).lower()
@@ -4544,7 +4537,7 @@ async def main():
             GEN_NAME_PREFIX = _pfx if _pfx.endswith("_") else _pfx + "_"
         print_info(f"[GEN] accounts {len(_accs)}/{TEAM_BOTS} - {_need} naye {GEN_NAME_PREFIX}xxxx accounts ban rahe...")
         try:
-            _gen = await auto_generate_accounts(_need, region=_sel_reg)
+            _gen = await auto_generate_accounts(_need)
             print_success(f"[GEN] {_gen}/{_need} accounts save hue")
         except Exception as _ge:
             print_warning(f"[GEN] fail: {_ge}")
@@ -4584,7 +4577,7 @@ async def main():
             bot_state.account_workers[acc["token"][:10]] = t
         elif acc.get("uid") and acc.get("password"):
             u = str(acc["uid"])
-            t = asyncio.create_task(account_loop_guest(u, acc["password"], region_override=acc.get("region") or _sel_reg, group_id=_gid))
+            t = asyncio.create_task(account_loop_guest(u, acc["password"], group_id=_gid))
             bot_state.account_workers[u] = t
 
     try:
