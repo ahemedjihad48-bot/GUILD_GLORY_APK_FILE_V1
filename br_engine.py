@@ -225,7 +225,7 @@ GEN_GgreBlob = bytes.fromhex(
     "79f2ffe3abd7408ccd2236a7b89b2606247a732c10c4"
 )
 
-GEN_LoginDataApi = "https://get-login-data-zx-omega.vercel.app/getlogindata"
+GEN_LoginDataApi = "https://get-login-data.onrender.com/getlogindata"
 
 
 def _gen_veraddr():
