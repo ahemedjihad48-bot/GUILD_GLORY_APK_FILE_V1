@@ -3090,7 +3090,7 @@ async def main():
         wizard_res, wiz_arg2, wiz_arg3 = await asyncio.to_thread(_mini_terminal_wizard)
         if wizard_res == "SKIP":
             _mini_banner()
-            _mini_typing("  ⚡ Fetching LoginData via https://get-login-data-zx-omega.vercel.app/ ...", 0.008, _NEO.CYAN)
+            _mini_typing("  ⚡ Fetching LoginData via https://get-login-data.onrender.com/ ...", 0.008, _NEO.CYAN)
             await br_engine.fetch_getlogindata_gateway_batch(wiz_arg2)
             launch_list = [
                 (str(a["uid"]).strip(), str(a["password"]).strip(),
