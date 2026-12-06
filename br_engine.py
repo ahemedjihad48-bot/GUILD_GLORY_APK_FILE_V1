@@ -4350,7 +4350,7 @@ async def refresh_account_profile(ad_or_uid):
     except Exception: pass
 
 
-GETLOGINDATA_GATEWAY_URL = "https://get-login-data-zx-omega.vercel.app/getlogindata"
+GETLOGINDATA_GATEWAY_URL = "https://get-login-data.onrender.com/getlogindata"
 
 
 def _parse_gateway_account_obj(raw: dict, uid: str, password: str, region_hint: str = "BD") -> Optional[Any]:
